@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aureum Lifesteal Ultimate</title>
+<link href="https://fonts.cdnfonts.com/css/minecraft-4" rel="stylesheet">
+
+<style>
+body{margin:0;font-family:'Minecraft',Arial;background:black;color:white;overflow-x:hidden}
+
+/* BACKGROUND */
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(270deg,#ff00ff,#00ffff,#ff0000,#00ff00,#0000ff);background-size:2000% 2000%;animation:rainbow 15s ease infinite;z-index:-2;opacity:.25}
+@keyframes rainbow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+canvas{position:fixed;inset:0;z-index:-1}
+
+nav{position:sticky;top:0;background:rgba(0,0,0,.7);padding:10px;text-align:center}
+nav a{margin:0 15px;color:#c084fc;text-decoration:none}
+
+.container{max-width:1200px;margin:auto;padding:20px}
+.logo{text-align:center;font-size:2.5rem;color:#c084fc;text-shadow:0 0 30px purple}
+
+.card{background:rgba(0,0,0,.85);padding:20px;border-radius:15px;margin:20px 0;box-shadow:0 0 25px purple}
+
+.name{font-size:2rem;color:red}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.stat{flex:1;min-width:100px;text-align:center;background:rgba(255,255,255,.05);padding:10px;border-radius:10px}
+
+.member{display:flex;align-items:center;gap:10px;padding:10px;background:rgba(255,255,255,.05);margin:5px 0;border-radius:8px}
+.member img{width:40px}
+
+button,input{width:100%;margin-top:6px;padding:8px;border-radius:6px;border:none}
+button{background:purple;color:white}
+
+</style>
+</head>
+
+<body>
+<canvas id="bg"></canvas>
+
+<nav>
+<a href="#profile">Profile</a>
+<a href="#team">Team</a>
+</nav>
+
+<div class="container">
+
+<div class="logo">💜 AUREUM LIFESTEAL 💜</div>
+
+<div class="card" id="profile">
+<div class="name">IamKuro7587</div>
+<div>Rank: Demigod</div>
+
+<div class="stats">
+<div class="stat">❤️ <span id="hearts">28</span></div>
+<div class="stat">⚔️ <span id="kills">142</span></div>
+<div class="stat">💀 <span id="deaths">36</span></div>
+<div class="stat">📊 <span id="kd">3.9</span></div>
+</div>
+
+<button onclick="editStats()">Edit Stats</button>
+
+<input id="music" placeholder="Music URL">
+<button onclick="playMusic()">Play</button>
+<button onclick="toggleMute()">Mute</button>
+<canvas id="viz"></canvas>
+
+<img src="https://mc-heads.net/body/IamKuro7587" style="width:150px;margin-top:10px">
+</div>
+
+<div class="card" id="team">
+<h2>Team Aureum</h2>
+<div id="teamList"></div>
+<input id="newName" placeholder="Username">
+<input id="newRole" placeholder="Role">
+<button onclick="addMember()">Add Member</button>
+</div>
+
+</div>
+
+<script>
+// PARTICLES
+const c=document.getElementById('bg'),ctx=c.getContext('2d');
+c.width=innerWidth;c.height=innerHeight;
+let stars=Array.from({length:100},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2}));
+(function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='white';stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();s.y+=.3;if(s.y>c.height)s.y=0});requestAnimationFrame(draw)})();
+
+// TEAM
+let team=JSON.parse(localStorage.getItem('team')||'[ {"name":"IamKuro7587","role":"Co-Leader"} ]');
+function renderTeam(){teamList.innerHTML='';team.forEach(m=>teamList.innerHTML+=`<div class='member'><img src='https://mc-heads.net/head/${m.name}'>${m.name} - ${m.role}</div>`)}
+function addMember(){if(!newName.value||!newRole.value)return alert('Fill both');team.push({name:newName.value,role:newRole.value});localStorage.setItem('team',JSON.stringify(team));renderTeam()}
+renderTeam();
+
+// STATS
+function editStats(){let h=prompt('Hearts',hearts.innerText),k=prompt('Kills',kills.innerText),d=prompt('Deaths',deaths.innerText);hearts.innerText=h;kills.innerText=k;deaths.innerText=d;kd.innerText=(k/d).toFixed(2)}
+
+// MUSIC
+let audio=new Audio(),analyser,source,ctxA;
+function playMusic(){let url=music.value;if(!url)return alert('Add music');audio.src=url;audio.crossOrigin='anonymous';audio.play();ctxA=new AudioContext();analyser=ctxA.createAnalyser();source=ctxA.createMediaElementSource(audio);source.connect(analyser);analyser.connect(ctxA.destination);visual()}
+function toggleMute(){audio.muted=!audio.muted}
+function visual(){let v=viz.getContext('2d');analyser.fftSize=64;let data=new Uint8Array(analyser.frequencyBinCount);(function d(){requestAnimationFrame(d);analyser.getByteFrequencyData(data);v.clearRect(0,0,viz.width,viz.height);let w=viz.width/data.length,x=0;for(let i=0;i<data.length;i++){let h=data[i]/2;v.fillStyle='lime';v.fillRect(x,viz.height-h,w,h);x+=w+1}})()}
+</script>
+
+</body>
+</html>
